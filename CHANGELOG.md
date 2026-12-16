@@ -1,3 +1,7 @@
+## v9.3.0
+### 🔀 Upstream Kotatsu-Redo
+> Rekomen Backup data sebelum Update, jika menggunakan versi sebelumnya!
+
 ## v9.2.2
 ### 📝 New
 - Add New Roseveil Source (by @clquwu)

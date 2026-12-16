@@ -54,8 +54,8 @@ android {
 		applicationId 'io.github.hitori.kotatsu'
 		minSdk = 23
 		targetSdk = 37
-		versionCode = 2051
-        versionName = '9.9.0'
+		versionCode = 1048
+        versionName = '9.3.0'
 		generatedDensities = []
 		ndk {
 			// ARM only. x86 and x86_64 devices - Intel Chromebooks, emulators, BlueStacks - run these
