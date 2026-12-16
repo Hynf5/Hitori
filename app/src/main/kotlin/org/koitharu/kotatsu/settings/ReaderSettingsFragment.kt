@@ -8,6 +8,7 @@ import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
+import com.google.android.material.snackbar.Snackbar
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.ZoomMode
 import org.koitharu.kotatsu.core.nav.router
@@ -82,6 +83,12 @@ class ReaderSettingsFragment :
 		return when (preference.key) {
 			AppSettings.KEY_READER_TAP_ACTIONS -> {
 				router.openReaderTapGridSettings()
+				true
+			}
+
+			AppSettings.KEY_ERASE_TUTORIAL -> {
+				settings.reopenTip(AppSettings.TIP_ERASE_TUTORIAL)
+				Snackbar.make(listView, R.string.erase_tutorial_again_done, Snackbar.LENGTH_SHORT).show()
 				true
 			}
 

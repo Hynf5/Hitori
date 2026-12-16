@@ -32,15 +32,18 @@ import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.NavItem
 import org.koitharu.kotatsu.core.ui.util.RecyclerViewOwner
+import org.koitharu.kotatsu.core.ui.widgets.FloatingBottomNavigationView
 import org.koitharu.kotatsu.core.ui.widgets.SlidingBottomNavigationView
 import org.koitharu.kotatsu.core.util.ext.buildBundle
 import org.koitharu.kotatsu.core.util.ext.setContentDescriptionAndTooltip
 import org.koitharu.kotatsu.core.util.ext.smoothScrollToTop
 import org.koitharu.kotatsu.databinding.NavigationRailFabBinding
+import org.koitharu.kotatsu.discover.ui.DiscoverFragment
 import org.koitharu.kotatsu.explore.ui.ExploreFragment
 import org.koitharu.kotatsu.favourites.ui.container.FavouritesContainerFragment
 import org.koitharu.kotatsu.history.ui.HistoryListFragment
 import org.koitharu.kotatsu.local.ui.LocalListFragment
+import org.koitharu.kotatsu.stats.ui.StatsFragment
 import org.koitharu.kotatsu.suggestions.ui.SuggestionsFragment
 import org.koitharu.kotatsu.tracker.ui.feed.FeedFragment
 import org.koitharu.kotatsu.tracker.ui.updates.UpdatesFragment
@@ -154,6 +157,8 @@ class MainNavigationDelegate(
 	}
 
 	private fun setCounter(@IdRes id: Int, counter: Int) {
+		// The Compose face draws its own badges; the MenuItem ones only show in legacy mode.
+		(navBar as? FloatingBottomNavigationView)?.setComposeBadge(id, counter)
 		if (counter == 0) {
 			navBar.getBadge(id)?.isVisible = false
 		} else {
@@ -187,12 +192,14 @@ class MainNavigationDelegate(
 		val newFragment = when (itemId) {
 			R.id.nav_history -> HistoryListFragment::class.java
 			R.id.nav_favorites -> FavouritesContainerFragment::class.java
-			R.id.nav_explore -> ExploreFragment::class.java
+			R.id.nav_explore -> DiscoverFragment::class.java
+			R.id.nav_sources -> ExploreFragment::class.java
 			R.id.nav_feed -> FeedFragment::class.java
 			R.id.nav_local -> LocalListFragment::class.java
 			R.id.nav_suggestions -> SuggestionsFragment::class.java
 			R.id.nav_bookmarks -> AllBookmarksFragment::class.java
 			R.id.nav_updated -> UpdatesFragment::class.java
+			R.id.nav_stats -> StatsFragment::class.java
 			else -> return false
 		}
 		if (!setPrimaryFragment(newFragment)) {
@@ -205,12 +212,14 @@ class MainNavigationDelegate(
 	private fun getItemId(fragment: Fragment) = when (fragment) {
 		is HistoryListFragment -> R.id.nav_history
 		is FavouritesContainerFragment -> R.id.nav_favorites
-		is ExploreFragment -> R.id.nav_explore
+		is DiscoverFragment -> R.id.nav_explore
+		is ExploreFragment -> R.id.nav_sources
 		is FeedFragment -> R.id.nav_feed
 		is LocalListFragment -> R.id.nav_local
 		is SuggestionsFragment -> R.id.nav_suggestions
 		is AllBookmarksFragment -> R.id.nav_bookmarks
 		is UpdatesFragment -> R.id.nav_updated
+		is StatsFragment -> R.id.nav_stats
 		else -> 0
 	}
 
@@ -266,8 +275,20 @@ class MainNavigationDelegate(
 				setItemVisibility(R.id.nav_suggestions, settings.isSuggestionsEnabled)
 				setItemVisibility(R.id.nav_feed, settings.isTrackerEnabled)
 				val isFloating = settings.isFloatingNavBar
-				setNavbarIsLabeled(if (isFloating) false else settings.isNavLabelsVisible)
-				(navBar as? SlidingBottomNavigationView)?.isFloating = isFloating
+				val isLabeled = settings.isNavLabelsVisible
+				if (navBar is FloatingBottomNavigationView) {
+					// The Compose face renders its own items, so it needs the menu contents pushed to
+					// it separately - the MenuItems themselves only drive the legacy fallback.
+					navBar.setUseLegacyNavigation(!isFloating)
+					navBar.setComposeItems(settings.mainNavItems)
+					navBar.setComposeLabeled(isLabeled)
+					navBar.setComposeItemVisibility(R.id.nav_suggestions, settings.isSuggestionsEnabled)
+					navBar.setComposeItemVisibility(R.id.nav_feed, settings.isTrackerEnabled)
+				}
+				// The floating pill is a bottom-bar concept; the rail on large screens ignores it.
+				setNavbarIsLabeled(
+					value = if (isFloating && navBar !is FloatingBottomNavigationView) false else isLabeled,
+				)
 			}.launchIn(lifecycleOwner.lifecycleScope)
 	}
 
@@ -279,6 +300,11 @@ class MainNavigationDelegate(
 		return null
 	}
 
+	/**
+	 * The floating bar labels only the selected item. Labelling every item there would widen the pill
+	 * past the room it has between its margins, which is why it used to be left unlabelled outright —
+	 * but that also meant the section you were on went unnamed even with labels turned on.
+	 */
 	private fun setNavbarIsLabeled(value: Boolean) {
 		if (navBar is SlidingBottomNavigationView) {
 			navBar.minimumHeight = navBar.resources.getDimensionPixelSize(

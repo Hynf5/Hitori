@@ -10,6 +10,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.prefs.AppSettings
+import org.koitharu.kotatsu.core.util.ext.getThemeResId
 import org.koitharu.kotatsu.history.ui.util.ReadingProgressView
 import kotlin.math.roundToInt
 
@@ -18,11 +19,14 @@ class DynamicItemSizeResolver(
 	private val lifecycleOwner: LifecycleOwner,
 	private val settings: AppSettings,
 	private val adjustWidth: Boolean,
+	/** The setting the grid takes its size from, and how to read it: the library's unless told otherwise. */
+	private val sizeKey: String = AppSettings.KEY_GRID_SIZE,
+	private val sizeOf: (AppSettings) -> Int = { it.gridSize },
 ) : ItemSizeResolver {
 
 	private val gridWidth = resources.getDimension(R.dimen.preferred_grid_width)
 	private val scaleFactor: Float
-		get() = settings.gridSize / 100f
+		get() = sizeOf(settings) / 100f
 
 	override val cellWidth: Int
 		get() = (gridWidth * scaleFactor).roundToInt()
@@ -52,7 +56,7 @@ class DynamicItemSizeResolver(
 		private var prevTextAppearance = 0
 
 		override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-			if (key == AppSettings.KEY_GRID_SIZE) {
+			if (key == sizeKey) {
 				update()
 			}
 		}
@@ -102,10 +106,13 @@ class DynamicItemSizeResolver(
 		}
 
 		private fun TextView.adjustTextAppearance(width: Int) {
+			// Resolved from the theme rather than referenced directly: the Expressive theme draws grid
+			// titles over the cover art and supplies its own appearance, which this swap would otherwise
+			// overwrite every time the grid size changed.
 			val textAppearanceResId = if (width < widthThreshold) {
-				R.style.TextAppearance_Kotatsu_GridTitle_Small
+				context.getThemeResId(R.attr.gridTitleTextAppearanceSmall, R.style.TextAppearance_Kotatsu_GridTitle_Small)
 			} else {
-				R.style.TextAppearance_Kotatsu_GridTitle
+				context.getThemeResId(R.attr.gridTitleTextAppearance, R.style.TextAppearance_Kotatsu_GridTitle)
 			}
 			if (textAppearanceResId != prevTextAppearance) {
 				prevTextAppearance = textAppearanceResId
