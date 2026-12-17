@@ -1,0 +1,10 @@
+name = "hitori"
+main = "src/index.js"
+# Kept behind today's date: wrangler rejects a compatibility_date newer than the runtime it ships.
+compatibility_date = "2026-04-02"
+
+# The host must match appLinkHost in app/build.gradle: hitori.hitoriapp.workers.dev
+
+# Also keep the <name>.<subdomain>.workers.dev url, which is handy for testing the worker without
+# depending on DNS.
+workers_dev = true

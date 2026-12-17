@@ -1,3 +1,6 @@
+## v9.3.1
+### 🔀 Upstream Kotatsu-Redo
+
 ## v9.3.0
 ### 🔀 Upstream Kotatsu-Redo
 > Rekomen Backup data sebelum Update, jika menggunakan versi sebelumnya!

@@ -54,8 +54,8 @@ android {
 		applicationId 'io.github.hitori.kotatsu'
 		minSdk = 23
 		targetSdk = 37
-		versionCode = 1048
-        versionName = '9.3.0'
+		versionCode = 1049
+        versionName = '9.3.1'
 		generatedDensities = []
 		ndk {
 			// ARM only. x86 and x86_64 devices - Intel Chromebooks, emulators, BlueStacks - run these
@@ -87,7 +87,7 @@ android {
 		// Host that serves the shareable https manga links and the assetlinks.json that lets Android
 		// verify them. Must match the deployed worker's hostname in web/wrangler.toml exactly, or the
 		// links stop opening the app directly. Used by the manifest and by Manga.appUrl.
-		def appLinkHost = 'kotatsuredo.app'
+		def appLinkHost = 'hitori.hitoriapp.workers.dev'
 		manifestPlaceholders = [appLinkHost: appLinkHost]
 		buildConfigField 'String', 'APP_LINK_HOST', "\"${appLinkHost}\""
 
