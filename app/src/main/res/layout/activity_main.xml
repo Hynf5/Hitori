@@ -14,6 +14,15 @@
 		app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior"
 		tools:layout="@layout/fragment_list" />
 
+	<!-- Status bar protection: a soft surface-to-transparent fade, sized in MainActivity from the top inset. -->
+	<View
+		android:id="@+id/statusBarScrim"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_gravity="top"
+		android:background="@drawable/bg_status_bar_scrim"
+		android:importantForAccessibility="no" />
+
 	<com.google.android.material.appbar.AppBarLayout
 		android:id="@+id/appbar"
 		android:layout_width="match_parent"

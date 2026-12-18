@@ -59,6 +59,7 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.NavItem
 import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.core.ui.util.FadingAppbarMediator
+import org.koitharu.kotatsu.core.ui.util.RecyclerViewOwner
 import org.koitharu.kotatsu.core.ui.util.MenuInvalidator
 import org.koitharu.kotatsu.core.ui.widgets.FloatingBottomNavigationView
 import org.koitharu.kotatsu.core.ui.widgets.SlidingBottomNavigationView
@@ -86,6 +87,7 @@ import org.koitharu.kotatsu.search.ui.suggestion.SearchSuggestionScope
 import org.koitharu.kotatsu.search.ui.suggestion.SearchSuggestionViewModel
 import org.koitharu.kotatsu.search.ui.suggestion.adapter.SearchSuggestionAdapter
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import com.google.android.material.R as materialR
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
 import org.koitharu.kotatsu.sourcescore.ui.CommunityCommentsSheet
@@ -150,6 +152,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	/** How far up from the bottom the floating bar reaches, for the lists to keep clear of. */
 	private var floatingNavCover = 0
+	private var barBlur: BarBlur? = null
+	private var lastStatusBarZone = 0
 
 	override val appBar: AppBarLayout
 		get() = viewBinding.appbar
@@ -232,6 +236,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		}.launchIn(lifecycleScope)
 		searchSuggestionViewModel.isIncognitoModeEnabled.observe(this, this::onIncognitoModeChanged)
 		viewBinding.bottomNav?.addOnLayoutChangeListener(this)
+		settings.observe(AppSettings.KEY_BAR_BLUR).observe(this) { onBarBlurChanged() }
 		viewBinding.searchView.addTransitionListener(this)
 		viewBinding.searchView.addTransitionListener(exitCallback)
 		initSearch()
@@ -302,6 +307,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {
 		adjustFabVisibility(topFragment = fragment)
 		adjustAppbar(topFragment = fragment)
+		barBlur?.invalidate()
 		// The search bar is shared by every section, so tell it which one it now belongs to: on History
 		// and Favourites it narrows to that screen instead of suggesting across the whole library.
 		searchSuggestionViewModel.setScope(
@@ -368,6 +374,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 			topMargin = barsInsets.top
 			bottomMargin = barsInsets.bottom
 		}
+		val statusBarZone = (barsInsets.top * STATUS_BAR_SCRIM_HEIGHT_FACTOR).roundToInt()
+		lastStatusBarZone = statusBarZone
+		viewBinding.statusBarScrim?.updateLayoutParams { height = statusBarZone }
+		barBlur?.statusBarZone = statusBarZone.toFloat()
 		updateContainerBottomMargin()
 		return insets.consume(v, typeMask, start = viewBinding.navRail != null).also {
 			handleSearchSuggestionsInsets(it)
@@ -583,6 +593,26 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 			.attachToRecyclerView(viewBinding.recyclerViewSearch)
 	}
 
+	private fun onBarBlurChanged() {
+		val blur = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && settings.isBarBlurEnabled) {
+			barBlur ?: BarBlur(viewBinding.container, viewBinding.bottomNav, ::resolveBottomBlurFactor).also {
+				it.statusBarZone = lastStatusBarZone.toFloat()
+				barBlur = it
+			}
+		} else {
+			barBlur
+		}
+		blur?.isEnabled = settings.isBarBlurEnabled
+		// The blur brings its own status bar fade; the plain scrim is the fallback.
+		viewBinding.statusBarScrim?.isVisible = blur?.isEnabled != true
+	}
+
+	private fun resolveBottomBlurFactor(screenBottomInContainer: Float, barOverlap: Float): Float {
+		val fragment = navigationDelegate.primaryFragment ?: return 1f
+		val recyclerView = (fragment as? RecyclerViewOwner)?.recyclerView ?: return 1f
+		return recyclerView.bottomBlurFactor(viewBinding.container, screenBottomInContainer, barOverlap)
+	}
+
 	private fun setNavbarPinned(isPinned: Boolean) {
 		val bottomNavBar = viewBinding.bottomNav
 		bottomNavBar?.isPinned = isPinned || settings.isFloatingNavBar
@@ -647,5 +677,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		}
 		addTransitionListener(listener)
 		awaitClose { removeTransitionListener(listener) }
+	}
+
+	private companion object {
+		const val STATUS_BAR_SCRIM_HEIGHT_FACTOR = 1.5f
 	}
 }

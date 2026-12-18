@@ -61,6 +61,9 @@ class FloatingBottomNavigationView @JvmOverloads constructor(
 	private var useLegacyNavigation = false
 	private var reselectedListener: ((MenuItem) -> Unit)? = null
 
+	val isFloating: Boolean
+		get() = !useLegacyNavigation
+
 	private val composeView: ComposeView = ComposeView(context).apply {
 		setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
 		setContent {

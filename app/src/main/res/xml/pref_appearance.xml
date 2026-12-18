@@ -26,6 +26,13 @@
 			android:summary="@string/black_dark_theme_summary"
 			android:title="@string/black_dark_theme" />
 
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_blur"
+			android:key="bar_blur"
+			android:summary="@string/bar_blur_summary"
+			android:title="@string/bar_blur" />
+
 		<org.koitharu.kotatsu.settings.utils.ActivityListPreference
 			android:icon="@drawable/ic_language"
 			android:key="app_locale"

@@ -114,6 +114,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 			colorScheme == ColorScheme.EXPRESSIVE
 		}
 
+	val isBarBlurEnabled: Boolean
+		get() = prefs.getBoolean(KEY_BAR_BLUR, true)
+
 	val isMainFabEnabled: Boolean
 		get() = prefs.getBoolean(KEY_MAIN_FAB, true)
 
@@ -1141,6 +1144,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_NAV_LABELS = "nav_labels"
 		const val KEY_NAV_PINNED = "nav_pinned"
 		const val KEY_FLOATING_NAV = "floating_nav"
+		const val KEY_BAR_BLUR = "bar_blur"
 		const val KEY_MAIN_FAB = "main_fab"
 		const val KEY_32BIT_COLOR = "enhanced_colors"
 		const val KEY_SOURCES_ORDER = "sources_sort_order"
