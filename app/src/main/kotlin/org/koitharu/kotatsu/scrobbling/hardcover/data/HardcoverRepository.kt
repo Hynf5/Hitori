@@ -683,6 +683,7 @@ class HardcoverRepository @Inject constructor(
 					},
 					isNovel = true,
 					popularity = book.optInt("users_count", 0),
+					typeLabel = "Novel",
 				),
 			)
 		}
@@ -736,6 +737,7 @@ class HardcoverRepository @Inject constructor(
 					},
 					isNovel = true,
 					popularity = book.optInt("users_count", 0),
+					typeLabel = "Novel",
 				),
 			)
 		}

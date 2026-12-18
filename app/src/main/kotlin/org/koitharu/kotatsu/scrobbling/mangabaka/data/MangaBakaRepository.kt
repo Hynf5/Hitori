@@ -474,6 +474,7 @@ class MangaBakaRepository @Inject constructor(
 				isNovel = type == "novel",
 				popularity = popularityScore,
 				externalIds = extractExternalIds(item),
+				typeLabel = type.toMangaBakaTypeLabel(),
 			)
 		}
 
@@ -606,4 +607,16 @@ class MangaBakaRepository @Inject constructor(
 		private val TITLE_LANG_PRIORITY = listOf("en", "ja-Latn", "ko-Latn", "zh-Latn", "ja", "ko", "zh")
 		private val ALLOWED_ALT_LANGS = setOf("en", "ja-Latn", "ko-Latn", "zh-Latn")
 	}
+}
+
+private fun String?.toMangaBakaTypeLabel(): String? = when (this?.lowercase()) {
+	"manga" -> "Manga"
+	"novel" -> "Novel"
+	"manhwa" -> "Manhwa"
+	"manhua" -> "Manhua"
+	"oel" -> "OEL"
+	"one_shot", "oneshot" -> "One-shot"
+	"doujinshi", "doujin" -> "Doujin"
+	null, "" -> null
+	else -> this.replace('_', ' ').replace('-', ' ').replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }

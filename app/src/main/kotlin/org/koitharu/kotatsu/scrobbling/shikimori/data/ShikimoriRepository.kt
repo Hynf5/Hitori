@@ -196,6 +196,7 @@ class ShikimoriRepository @Inject constructor(
 					isNovel = kind == "novel" || kind == "light_novel",
 					popularity = (score * 100.0).toInt(),
 					externalIds = mapOf(ScrobblerService.MAL to id),
+					typeLabel = kind.toShikimoriTypeLabel(),
 				),
 			)
 		}
@@ -338,6 +339,7 @@ class ShikimoriRepository @Inject constructor(
 			Locale.getDefault().language in CYRILLIC_LOCALES ||
 				sourceTitle.any { Character.UnicodeBlock.of(it) == Character.UnicodeBlock.CYRILLIC }
 			)
+		val kind = json.getStringOrNull("kind")?.lowercase()
 		return ScrobblerManga(
 			id = json.getLong("id"),
 			name = name,
@@ -346,6 +348,8 @@ class ShikimoriRepository @Inject constructor(
 			url = json.getString("url").toAbsoluteUrl(DOMAIN),
 			isBestMatch = sourceTitle.equals(name, ignoreCase = true)
 				|| russian?.equals(sourceTitle, ignoreCase = true) == true,
+			isNovel = kind == "novel" || kind == "light_novel",
+			typeLabel = kind.toShikimoriTypeLabel(),
 		)
 	}
 
@@ -364,6 +368,17 @@ class ShikimoriRepository @Inject constructor(
 		avatar = json.getStringOrNull("avatar"),
 		service = ScrobblerService.SHIKIMORI,
 	)
+
+	private fun String?.toShikimoriTypeLabel(): String? = when (this?.lowercase()) {
+		"manga" -> "Manga"
+		"manhwa" -> "Manhwa"
+		"manhua" -> "Manhua"
+		"light_novel", "novel" -> "Novel"
+		"one_shot" -> "One-shot"
+		"doujin" -> "Doujin"
+		null, "" -> null
+		else -> this.replace('_', ' ').replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+	}
 
 	companion object {
 		private val CYRILLIC_LOCALES = setOf("ru", "uk", "be", "kk", "bg", "sr", "mk")

@@ -280,6 +280,7 @@ class MALRepository @Inject constructor(
 			isNovel = mediaType == "novel" || mediaType == "light_novel",
 			popularity = node.optInt("num_list_users", 0),
 			externalIds = mapOf(ScrobblerService.SHIKIMORI to node.getLong("id")),
+			typeLabel = mediaType.toMalTypeLabel(),
 		)
 	}
 
@@ -392,4 +393,17 @@ class MALRepository @Inject constructor(
 			else -> null
 		}
 	}
+}
+
+private fun String?.toMalTypeLabel(): String? = when (this?.lowercase()) {
+	"manga" -> "Manga"
+	"novel" -> "Novel"
+	"light_novel" -> "Light Novel"
+	"one_shot" -> "One-shot"
+	"doujin" -> "Doujin"
+	"manhwa" -> "Manhwa"
+	"manhua" -> "Manhua"
+	"oel" -> "OEL"
+	null, "" -> null
+	else -> this.replace('_', ' ').replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }

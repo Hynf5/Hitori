@@ -463,6 +463,7 @@ class ComickRepository @Inject constructor(
 				extraTitles = allAlts,
 				isNovel = mediaType == "novel",
 				popularity = item.optInt("user_follow_count", 0),
+				typeLabel = mediaType.toComickTypeLabel(),
 			)
 		}
 
@@ -523,4 +524,17 @@ class ComickRepository @Inject constructor(
 			else -> null
 		}
 	}
+}
+
+private fun String?.toComickTypeLabel(): String? = when (this?.lowercase()) {
+	"manga" -> "Manga"
+	"manhwa" -> "Manhwa"
+	"manhua" -> "Manhua"
+	"novel" -> "Novel"
+	"light_novel" -> "Light Novel"
+	"oneshot", "one_shot", "one-shot" -> "One-shot"
+	"doujinshi", "doujin" -> "Doujin"
+	"oel" -> "OEL"
+	null, "" -> null
+	else -> this.replace('_', ' ').replace('-', ' ').replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }

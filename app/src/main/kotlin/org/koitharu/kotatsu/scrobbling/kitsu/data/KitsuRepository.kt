@@ -137,6 +137,7 @@ class KitsuRepository(
 				extraTitles = extras,
 				isNovel = subtype.equals("novel", ignoreCase = true),
 				popularity = attrs.optInt("userCount", 0),
+				typeLabel = subtype.toKitsuTypeLabel(),
 			)
 		}
 	}
@@ -427,4 +428,16 @@ class KitsuRepository(
 			else -> null
 		}
 	}
+}
+
+private fun String?.toKitsuTypeLabel(): String? = when (this?.lowercase()) {
+	"manga" -> "Manga"
+	"novel" -> "Novel"
+	"manhwa" -> "Manhwa"
+	"manhua" -> "Manhua"
+	"one_shot" -> "One-shot"
+	"doujin" -> "Doujin"
+	"oel" -> "OEL"
+	null, "" -> null
+	else -> this.replace('_', ' ').replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }
